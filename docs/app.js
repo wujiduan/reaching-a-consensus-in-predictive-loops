@@ -267,14 +267,14 @@ function render() {
   const showBaseline = reference !== 'off';
   const baseline = reference === 'full' ? run.baseline : run.sameKBaseline;
   const baselineMetrics = reference === 'full' ? run.baselineMetrics : run.sameKBaselineMetrics;
-  const measure = $('disagreement-measure').value;
+  const measure = 'disagreement';
   all('.baseline-legend').forEach(el=>el.hidden=!showBaseline);
   drawNetwork($('network-canvas'),run.world,h.x,networkOptions(hovered>=0?hovered:selected));
   drawDistribution($('distribution-canvas'),h.x,run.world.xstar,baseline,{showBaseline});
   drawTrajectories($('trajectory-canvas'),run.history,round,{baselineMean:baselineMetrics.mean,showBaseline,selected});
   drawDisagreement($('variance-canvas'),run.history,round,{measure,baselineValue:baselineMetrics[measure],showBaseline});
   safeText($('trajectory-description'), selected >= 0 ? `Person #${selected} highlighted` : 'Each line is one person');
-  safeText($('disagreement-description'), measure === 'variance' ? 'Variance across the population' : 'Mean squared difference across social ties');
+  safeText($('disagreement-description'), 'Mean squared difference across social ties');
   $('variance-canvas').setAttribute('aria-label',`Disagreement over retraining rounds. ${$('disagreement-description').textContent} at round ${round} is ${varianceText(run.history[round][measure])}.`);
   $('network-canvas').setAttribute('aria-label',`${config.n} people and ${run.world.edges.length} social ties. ${stateLabel}. Mean opinion ${fixed(h.mean)}; range ${fixed(h.min)} to ${fixed(h.max)}. Use Inspect a person below for individual values.`);
   $('distribution-canvas').setAttribute('aria-label',`${stateLabel} opinion distribution. Variance ${varianceText(h.variance)}; innate variance ${varianceText(initial.variance)}.`);
@@ -350,7 +350,6 @@ $('rewind-button').addEventListener('click',()=>{pause();viewingEquilibrium=fals
 $('step-button').addEventListener('click',()=>{if(!run)return;pause();viewingEquilibrium=false;round=round>=config.rounds?1:round+1;render();updatePlayButton();});
 $('timeline').addEventListener('input',()=>{pause();viewingEquilibrium=false;round=Number($('timeline').value);render();updatePlayButton();});
 $('baseline-mode').addEventListener('change',render);
-$('disagreement-measure').addEventListener('change',render);
 $('view-equilibrium').addEventListener('click',()=>{pause();viewingEquilibrium=!viewingEquilibrium;render();});
 $('inspect-mechanism').addEventListener('click',()=>{
   selected=mechanismPerson;
