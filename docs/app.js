@@ -240,11 +240,13 @@ function render() {
   const innate = round === 0 && !viewingEquilibrium;
   safeText($('metric-variance'),varianceText(h.disagreement));
   const change=initial.variance>1e-12?(1-h.variance/initial.variance)*100:null;
-  const disagreementChange=initial.disagreement>1e-12?(1-h.disagreement/initial.disagreement)*100:null;
-  safeText($('variance-change'),disagreementChange===null?'from zero':`${disagreementChange>=0?'↓':'↑'} ${Math.abs(disagreementChange).toFixed(0)}%`);
+  const fjDisagreement=run.baselineMetrics.disagreement;
+  const disagreementChange=fjDisagreement>1e-12?(1-h.disagreement/fjDisagreement)*100:null;
+  safeText($('variance-change'),disagreementChange===null?'—':`${disagreementChange>=0?'↓':'↑'} ${Math.abs(disagreementChange).toFixed(0)}%`);
+  $('variance-change').title=disagreementChange===null?'No percentage shown because FJ equilibrium disagreement is zero or numerically negligible.':`Relative to FJ equilibrium disagreement: ${varianceText(fjDisagreement)} (no platform, fully equilibrated peers).`;
   $('variance-change').style.color=disagreementChange!==null&&disagreementChange<0?'#ad7352':'';
   $('variance-change').style.background=disagreementChange!==null&&disagreementChange<0?'#f4e7d8':'';
-  safeText($('variance-note'),innate?'Mean squared difference across social ties':'Compared with initial disagreement');
+  safeText($('variance-note'),'Compared with FJ equilibrium');
   safeText($('metric-mean'),fixed(h.mean));$('mean-marker').style.left=`${h.mean*100}%`;
   const meanDelta=h.mean-initial.mean;
   safeText($('mean-note'),`${meanDelta>=0?'+':''}${fixed(meanDelta)} from innate mean`);
