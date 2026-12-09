@@ -238,12 +238,13 @@ function render() {
   if(!run||computing)return;
   const h=activeFrame(),initial=run.initialMetrics;
   const innate = round === 0 && !viewingEquilibrium;
-  safeText($('metric-variance'),varianceText(h.variance));
+  safeText($('metric-variance'),varianceText(h.disagreement));
   const change=initial.variance>1e-12?(1-h.variance/initial.variance)*100:null;
-  safeText($('variance-change'),change===null?'from zero':`${change>=0?'↓':'↑'} ${Math.abs(change).toFixed(0)}%`);
-  $('variance-change').style.color=change!==null&&change<0?'#ad7352':'';
-  $('variance-change').style.background=change!==null&&change<0?'#f4e7d8':'';
-  safeText($('variance-note'),innate?'The innate distribution':'Compared with innate opinions');
+  const disagreementChange=initial.disagreement>1e-12?(1-h.disagreement/initial.disagreement)*100:null;
+  safeText($('variance-change'),disagreementChange===null?'from zero':`${disagreementChange>=0?'↓':'↑'} ${Math.abs(disagreementChange).toFixed(0)}%`);
+  $('variance-change').style.color=disagreementChange!==null&&disagreementChange<0?'#ad7352':'';
+  $('variance-change').style.background=disagreementChange!==null&&disagreementChange<0?'#f4e7d8':'';
+  safeText($('variance-note'),innate?'Mean squared difference across social ties':'Compared with initial disagreement');
   safeText($('metric-mean'),fixed(h.mean));$('mean-marker').style.left=`${h.mean*100}%`;
   const meanDelta=h.mean-initial.mean;
   safeText($('mean-note'),`${meanDelta>=0?'+':''}${fixed(meanDelta)} from innate mean`);
@@ -267,14 +268,14 @@ function render() {
   const showBaseline = reference !== 'off';
   const baseline = reference === 'full' ? run.baseline : run.sameKBaseline;
   const baselineMetrics = reference === 'full' ? run.baselineMetrics : run.sameKBaselineMetrics;
-  const measure = 'disagreement';
+  const measure = $('disagreement-measure').value;
   all('.baseline-legend').forEach(el=>el.hidden=!showBaseline);
   drawNetwork($('network-canvas'),run.world,h.x,networkOptions(hovered>=0?hovered:selected));
   drawDistribution($('distribution-canvas'),h.x,run.world.xstar,baseline,{showBaseline});
   drawTrajectories($('trajectory-canvas'),run.history,round,{baselineMean:baselineMetrics.mean,showBaseline,selected});
   drawDisagreement($('variance-canvas'),run.history,round,{measure,baselineValue:baselineMetrics[measure],showBaseline});
   safeText($('trajectory-description'), selected >= 0 ? `Person #${selected} highlighted` : 'Each line is one person');
-  safeText($('disagreement-description'), 'Mean squared difference across social ties');
+  safeText($('disagreement-description'), measure === 'variance' ? 'Variance across the population' : 'Mean squared difference across social ties');
   $('variance-canvas').setAttribute('aria-label',`Disagreement over retraining rounds. ${$('disagreement-description').textContent} at round ${round} is ${varianceText(run.history[round][measure])}.`);
   $('network-canvas').setAttribute('aria-label',`${config.n} people and ${run.world.edges.length} social ties. ${stateLabel}. Mean opinion ${fixed(h.mean)}; range ${fixed(h.min)} to ${fixed(h.max)}. Use Inspect a person below for individual values.`);
   $('distribution-canvas').setAttribute('aria-label',`${stateLabel} opinion distribution. Variance ${varianceText(h.variance)}; innate variance ${varianceText(initial.variance)}.`);
@@ -350,6 +351,7 @@ $('rewind-button').addEventListener('click',()=>{pause();viewingEquilibrium=fals
 $('step-button').addEventListener('click',()=>{if(!run)return;pause();viewingEquilibrium=false;round=round>=config.rounds?1:round+1;render();updatePlayButton();});
 $('timeline').addEventListener('input',()=>{pause();viewingEquilibrium=false;round=Number($('timeline').value);render();updatePlayButton();});
 $('baseline-mode').addEventListener('change',render);
+$('disagreement-measure').addEventListener('change',render);
 $('view-equilibrium').addEventListener('click',()=>{pause();viewingEquilibrium=!viewingEquilibrium;render();});
 $('inspect-mechanism').addEventListener('click',()=>{
   selected=mechanismPerson;
