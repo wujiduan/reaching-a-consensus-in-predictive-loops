@@ -246,7 +246,7 @@ function render() {
   $('variance-change').title=disagreementChange===null?'No percentage shown because FJ equilibrium disagreement is zero or numerically negligible.':`Relative to FJ equilibrium disagreement: ${varianceText(fjDisagreement)} (no platform, fully equilibrated peers).`;
   $('variance-change').style.color=disagreementChange!==null&&disagreementChange<0?'#ad7352':'';
   $('variance-change').style.background=disagreementChange!==null&&disagreementChange<0?'#f4e7d8':'';
-  safeText($('variance-note'),'Compared with FJ equilibrium');
+  safeText($('variance-note'),'Compared with FJ equilibrium disagreement');
   safeText($('metric-mean'),fixed(h.mean));$('mean-marker').style.left=`${h.mean*100}%`;
   const meanDelta=h.mean-initial.mean;
   safeText($('mean-note'),`${meanDelta>=0?'+':''}${fixed(meanDelta)} from innate mean`);
